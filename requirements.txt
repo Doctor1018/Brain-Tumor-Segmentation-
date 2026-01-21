@@ -1,0 +1,20 @@
+# Brain Tumor Segmentation - Requirements
+
+# Core Deep Learning
+torch>=1.9.0
+torchvision>=0.10.0
+
+# Data Processing
+numpy>=1.20.0
+pandas>=1.3.0
+h5py>=3.0.0
+scikit-learn>=0.24.0
+
+# Visualization
+matplotlib>=3.4.0
+
+# Progress Bars
+tqdm>=4.60.0
+
+# Optional: For GPU acceleration
+# Install CUDA-compatible PyTorch from https://pytorch.org/
