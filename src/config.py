@@ -18,6 +18,7 @@ PRED_DIR = os.path.join(OUTPUT_DIR, "predictions")
 os.makedirs(MODEL_DIR, exist_ok=True)
 os.makedirs(PRED_DIR, exist_ok=True)
 
+
 # ==================== DEBUG MODE ====================
 DEBUG_MODE = False  # Set to False for full training
 DEBUG_SAMPLES = 2000  # Number of samples for debug mode
@@ -30,7 +31,7 @@ OUT_CHANNELS = 1  # Binary segmentation output
 # ==================== TRAINING ====================
 BATCH_SIZE = 8 if DEBUG_MODE else 16
 LEARNING_RATE = 1e-4
-NUM_EPOCHS = 3 if DEBUG_MODE else 10
+NUM_EPOCHS = 5
 WEIGHT_DECAY = 1e-5
 
 # ==================== DATA SPLIT ====================

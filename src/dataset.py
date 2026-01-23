@@ -11,6 +11,7 @@ from torch.utils.data import Dataset, DataLoader
 from sklearn.model_selection import train_test_split
 import random
 import cv2
+from scipy.ndimage import gaussian_filter, map_coordinates
 
 from . import config
 
@@ -104,7 +105,56 @@ class BrainTumorDataset(Dataset):
         brightness = random.uniform(*config.BRIGHTNESS_RANGE)
         image = np.clip(image * brightness, 0, 1)
         
+        # === ENHANCED AUGMENTATIONS ===
+        
+        # Gaussian noise (30% probability)
+        if random.random() < 0.3:
+            noise = np.random.normal(0, 0.02, image.shape).astype(np.float32)
+            image = np.clip(image + noise, 0, 1)
+        
+        # Gaussian blur (20% probability)
+        if random.random() < 0.2:
+            sigma = random.uniform(0.5, 1.5)
+            for c in range(image.shape[-1]):
+                image[:, :, c] = gaussian_filter(image[:, :, c], sigma=sigma)
+        
+        # Contrast adjustment (30% probability)
+        if random.random() < 0.3:
+            contrast_factor = random.uniform(0.8, 1.2)
+            mean = image.mean()
+            image = np.clip((image - mean) * contrast_factor + mean, 0, 1)
+        
+        # Elastic deformation (20% probability) - powerful for medical imaging
+        if random.random() < 0.2:
+            image, mask = self._elastic_transform(image, mask)
+        
         return image, mask
+    
+    def _elastic_transform(self, image, mask, alpha=50, sigma=5):
+        """Apply elastic deformation to image and mask."""
+        shape = image.shape[:2]
+        
+        # Random displacement fields
+        dx = gaussian_filter((np.random.rand(*shape) * 2 - 1), sigma) * alpha
+        dy = gaussian_filter((np.random.rand(*shape) * 2 - 1), sigma) * alpha
+        
+        # Create meshgrid
+        x, y = np.meshgrid(np.arange(shape[1]), np.arange(shape[0]))
+        indices = (y + dy).flatten(), (x + dx).flatten()
+        
+        # Apply to each channel of image
+        transformed_image = np.zeros_like(image)
+        for c in range(image.shape[-1]):
+            transformed_image[:, :, c] = map_coordinates(
+                image[:, :, c], indices, order=1, mode='reflect'
+            ).reshape(shape)
+        
+        # Apply to mask (use order=0 for nearest neighbor)
+        transformed_mask = map_coordinates(
+            mask, indices, order=0, mode='reflect'
+        ).reshape(shape)
+        
+        return transformed_image, transformed_mask
 
 
 def get_data_loaders(metadata_csv=None, data_dir=None, batch_size=None, num_workers=4):

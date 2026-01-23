@@ -8,7 +8,7 @@ import time
 import argparse
 import torch
 import torch.optim as optim
-from torch.optim.lr_scheduler import ReduceLROnPlateau
+from torch.optim.lr_scheduler import CosineAnnealingWarmRestarts
 from tqdm import tqdm
 import matplotlib.pyplot as plt
 
@@ -179,7 +179,10 @@ class Trainer:
             
             # Learning rate scheduling
             if self.scheduler:
-                self.scheduler.step(val_loss)
+                if isinstance(self.scheduler, CosineAnnealingWarmRestarts):
+                    self.scheduler.step()
+                else:
+                    self.scheduler.step(val_loss)
             
             epoch_time = time.time() - start_time
             
@@ -293,12 +296,12 @@ def main(args):
         weight_decay=config.WEIGHT_DECAY
     )
     
-    # Learning rate scheduler
-    scheduler = ReduceLROnPlateau(
-        optimizer, 
-        mode='min', 
-        factor=0.5, 
-        patience=5
+    # Learning rate scheduler - CosineAnnealing with warm restarts
+    scheduler = CosineAnnealingWarmRestarts(
+        optimizer,
+        T_0=10,        # Restart every 10 epochs
+        T_mult=2,      # Double the restart period each time
+        eta_min=1e-6   # Minimum learning rate
     )
     
     # Create trainer
