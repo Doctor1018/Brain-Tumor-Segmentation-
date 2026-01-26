@@ -315,6 +315,16 @@ def main(args):
         device=config.DEVICE
     )
     
+    # Resume from checkpoint if specified
+    if args.resume:
+        if os.path.exists(args.resume):
+            print(f"\n✓ Resuming from checkpoint: {args.resume}")
+            trainer.load_checkpoint(args.resume)
+            print(f"  Previous best Dice: {trainer.best_val_dice:.4f} (Epoch {trainer.best_epoch})")
+        else:
+            print(f"\n⚠️  Warning: Checkpoint not found at {args.resume}")
+            print("   Starting training from scratch...")
+    
     # Train
     trainer.train(num_epochs=args.epochs)
     
@@ -331,6 +341,8 @@ if __name__ == "__main__":
                         help='Learning rate')
     parser.add_argument('--num_workers', type=int, default=4,
                         help='Number of data loading workers')
+    parser.add_argument('--resume', type=str, default=None,
+                        help='Path to checkpoint to resume from')
     
     args = parser.parse_args()
     main(args)
